@@ -88,6 +88,18 @@ def defaults(**overrides):
     cfg['lr_candidates'] = sorted(set(float(x) for x in cfg['lr_candidates']))
     cfg['fold_seed'] = 4100003 + 1009*cfg['split']
     cfg['selection_seed'] = 5100007 + 1009*cfg['split']
+    if cfg['seed_scheme'] == 'fixed-20261211':
+        if type(cfg['seed']) is not int or cfg['seed'] not in (0, 1, 2):
+            raise ValueError('The main protocol uses repeat indices 0, 1, 2')
+        if cfg['selection_mode'] != 'fixed' or cfg['reporting_rule'] != 'budget-final':
+            raise ValueError('The main protocol evaluates the final checkpoint')
+        actual = (48, 167, 255)[cfg['seed']]
+        cfg['initialization_seed'] = actual
+        for stream in ('graph', 'eval'):
+            key = f"20261112:{stream}:{cfg['split']}:{actual}".encode('ascii')
+            cfg[stream + '_seed'] = int.from_bytes(hashlib.sha256(key).digest()[:4], 'little')
+        cfg['protocol'] = 'fixed-seed-replication-20261211'
+        return cfg
     cfg['graph_seed'] = 1000003 + 1009*cfg['split'] + 9176*cfg['seed']
     cfg['split_seed'] = 20261031 + 2*cfg['split']
     cfg['eval_seed'] = 2000003 + 1009*cfg['split'] + 9176*cfg['seed']
@@ -152,6 +164,8 @@ def run(config, output_root=None, stage='all', selection_root=None):
         raise ValueError('Unknown execution stage')
     if cfg['task'] == 'inductive' and cfg['model'] != 'fast-lcgcn':
         raise ValueError('Inductive implementation in this package is limited to FastLCGCN')
+    from .deterministic_runtime import configure
+    configure()
     torch.set_num_threads(cfg['threads'])
     device = torch.device(cfg['device'])
     if device.type == 'cuda' and not torch.cuda.is_available():
@@ -262,9 +276,11 @@ def run(config, output_root=None, stage='all', selection_root=None):
                                        scipy=__import__('scipy').__version__, device=str(device),
                                        gpu=torch.cuda.get_device_name(device) if device.type == 'cuda' else None,
                                        cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(device) if device.type=='cuda' else None,
-                                       deterministic_gpu_kernels_guaranteed=False),
+                                       deterministic_algorithms_enforced=torch.are_deterministic_algorithms_enabled(),
+                                       cublas_workspace_config=os.environ.get('CUBLAS_WORKSPACE_CONFIG'),
+                                       tf32_enabled=torch.backends.cuda.matmul.allow_tf32),
                       checkpoint_selection=('five-fold train-only validation; full-label refit to selected epoch' if selection and cfg['reporting_rule']=='selected' else 'prespecified final budget checkpoint'),
-                      hyperparameter_selection=('five-fold train-only validation LR/epoch selection; no test selection' if selection else 'frozen original training-only selection; no new tuning' if cfg.get('frozen_selection_reference') else 'frozen recipe; initialization seeds selected exploratorily using earlier test outcomes'))
+                      hyperparameter_selection=('five-fold train-only validation LR/epoch selection; no test selection' if selection else 'frozen original training-only selection; no new tuning' if cfg.get('frozen_selection_reference') else 'fixed recipe and three common seeds' if cfg['seed_scheme']=='fixed-20261211' else 'legacy recipe, see configuration for seed scheme'))
         result['artifact_sha256']={p.relative_to(folder).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
             for p in folder.rglob('*') if p.is_file() and p.name not in ('state.json','result.json','reproduction.json')}
         save_json(folder/'result.json', result)

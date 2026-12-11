@@ -9,7 +9,7 @@ class PaperStatistics(unittest.TestCase):
         return [dict(model='lcgcn', dataset='test-fixture', device='cpu',
                      split=s, seed=seed, smoke=False, epochs=200,
                      metrics={'test_accuracy': 50 + s + offset}, reload={'passed': True})
-                for s in range(1, 11) for seed, offset in [(1, -3), (8, 0), (17, 3)]]
+                for s in range(1, 11) for seed, offset in [(48, -3), (167, 0), (255, 3)]]
 
     def test_seed_variation_does_not_inflate_split_sd(self):
         result = paper_statistics(self.rows())
@@ -21,7 +21,7 @@ class PaperStatistics(unittest.TestCase):
         rows = self.rows()
         self.assertIsNone(paper_statistics(rows[:-1]))
         self.assertIsNone(paper_statistics(rows[:-1] + [rows[0]]))
-        for changes in [dict(smoke=True), dict(epochs=3), dict(device='cuda')]:
+        for changes in [dict(seed=17), dict(smoke=True), dict(epochs=3), dict(device='cuda')]:
             altered = rows[:-1] + [dict(rows[-1], **changes)]
             self.assertIsNone(paper_statistics(altered))
 
