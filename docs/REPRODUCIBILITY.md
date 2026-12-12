@@ -1,5 +1,7 @@
 # Reproducing the December 2026 main comparison
 
+This version provides the training code for Table 4. It uses the same 450 configurations as the [December implementation](https://github.com/shangchao0819-lgtm/LCGCN/tree/05dc71b9e62d76673ae429d2b8e70d5731e81ea6) linked from [Supplementary Data 1, version 2.0.0](https://doi.org/10.5281/zenodo.25108709). The training entry point accepts only the December initialization protocol. To verify an older checkpoint, use the source snapshot saved with that run.
+
 The repository runs LCGCN, NativeLCGCN and FastLCGCN. Their 450 configurations cover five datasets, ten supplied splits per dataset and three initializations. Supplementary Data 1 contains all nine models' numerical records. The training code for the six external baselines and the full supplementary workflows is outside this package.
 
 ## Settings

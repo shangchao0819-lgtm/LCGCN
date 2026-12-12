@@ -24,7 +24,7 @@ The manuscript is under revision for *Information Sciences*.
 
 ## Supplementary numerical records
 
-**Supplementary Data 1** contains the numerical records for the December 2026 experiments. Section S9 of the Supplementary Information lists the files for Tables S1–S21. The package includes 1,350 main runs, 2,490 supplementary entries and 127 paired accuracy comparisons.
+[Supplementary Data 1, version 2.0.0](https://doi.org/10.5281/zenodo.25108709) contains the numerical records for the December 2026 experiments. Section S9 of the Supplementary Information lists the files for Tables S1–S21. The package includes 1,350 main runs, 2,490 supplementary entries and 127 paired accuracy comparisons.
 
 SHA-256 of Supplementary-Data-1.zip
 
