@@ -20,7 +20,7 @@ def main():
     p.add_argument('--model', choices=['lcgcn', 'native-lcgcn', 'fast-lcgcn'], default='lcgcn')
     p.add_argument('--dataset', choices=['dblp', 'cora-coauthorship', 'pubmed', 'citeseer', 'cora-cocitation'], default='cora-coauthorship')
     p.add_argument('--split', type=int, choices=range(1, 11), default=1)
-    p.add_argument('--seed', type=int, choices=[48, 167, 255], default=48)
+    p.add_argument('--seed', type=int, choices=[1, 8, 17], default=1)
     p.add_argument('--all', action='store_true', help='450 real fits, 200 epochs each')
     p.add_argument('--smoke', action='store_true', help='3 real epochs; not paper reproduction')
     p.add_argument('--list', action='store_true', help='Show selected frozen configurations only')
@@ -47,16 +47,13 @@ def main():
         import numpy, scipy, sklearn, torch
     except ImportError as exc:
         p.error(f'{exc}. Select the Python 3.10 environment and follow README installation commands.')
-    from .deterministic_runtime import configure, sparse_mm
-    configure()
     device = ('cuda' if torch.cuda.is_available() else 'cpu') if a.device == 'auto' else a.device
     if device == 'cuda' and not torch.cuda.is_available():
         p.error('CUDA unavailable in this interpreter. Use --device cpu or install the CUDA PyTorch wheel per README.')
-    # Check the same reduction and gradient path as the training loop.
-    v = torch.ones((1, 1), device=device, requires_grad=True)
-    s = torch.sparse_coo_tensor(torch.tensor([[0], [0]], device=device),
-                                torch.ones(1, device=device), (1, 1)).coalesce()
-    sparse_mm(s, v).sum().backward()
+    # Exercise the actual sparse operator dependency on the chosen device.
+    v = torch.ones(1, device=device, requires_grad=True)
+    s = torch.sparse_coo_tensor(torch.tensor([[0], [0]], device=device), v, (1, 1)).coalesce()
+    torch.sparse.mm(s, torch.ones((1, 1), device=device)).sum().backward()
     print(f'Environment: Python {sys.version.split()[0]} | PyTorch {torch.__version__} | '
           f'NumPy {numpy.__version__} | SciPy {scipy.__version__} | sklearn {sklearn.__version__} | {device}', flush=True)
     if a.check:

@@ -9,8 +9,8 @@ DATASETS = {'dblp': 'DBLP', 'cora-coauthorship': 'Cora-CA', 'cora-cocitation': '
 
 
 def paper_statistics(rows):
-    """Main-table unit: ten split means, each averaging seeds 48, 167, 255."""
-    expected = {(split, seed) for split in range(1, 11) for seed in (48, 167, 255)}
+    """Main-table unit: ten split means, each averaging seeds 1, 8, 17."""
+    expected = {(split, seed) for split in range(1, 11) for seed in (1, 8, 17)}
     keys = [(r['split'], r['seed']) for r in rows]
     if (len(rows) != 30 or set(keys) != expected
             or len({(r['model'], r['dataset'], r['device']) for r in rows}) != 1

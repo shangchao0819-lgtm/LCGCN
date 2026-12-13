@@ -4,7 +4,6 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from .graph_builder import FactorBuilder
-from .deterministic_runtime import sparse_mm
 
 VARIANTS = ('lcgcn', 'native-lcgcn', 'fast-lcgcn')
 CONTROLS = ('control-clique', 'control-cycle', 'control-double-star')
@@ -31,10 +30,10 @@ class LCGCN(nn.Module):
         self.first_operator = self.builders[0].build(features)
 
     def forward(self, X):
-        H = sparse_mm(self.first_operator, X @ self.weights[0])
+        H = torch.sparse.mm(self.first_operator, X @ self.weights[0])
         H = F.dropout(F.relu(H), p=self.config['dropout'], training=self.training)
         second = self.builders[1].build(H) if self.variant == 'lcgcn' else self.first_operator
-        return sparse_mm(second, H @ self.weights[1])
+        return torch.sparse.mm(second, H @ self.weights[1])
 
     def export_graphs(self, folder):
         for i, builder in enumerate(self.builders):

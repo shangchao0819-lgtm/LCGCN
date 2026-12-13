@@ -2,7 +2,7 @@
 
 # LCGCN
 
-代码和文档采用 MIT 许可证。公开仓库不含第三方数据文件：五个数据集和50份划分的再分发来源授权仍待确认，不能把 GitHub 源码下载当作完整数据包。提供 LCGCN、NativeLCGCN、FastLCGCN 的冻结主表训练配置，不包含六种外部基线的训练程序。默认运行会重新训练，不读取预存准确率。
+代码和文档采用 MIT 许可证。公开仓库不含第三方数据文件：五个数据集和50份划分的再分发来源授权仍待确认，不能把 GitHub 源码下载当作完整数据包。提供 LCGCN、NativeLCGCN、FastLCGCN 的冻结主表训练配置，不包含基线或历史结果。默认运行会重新训练，不读取预存准确率。
 
 ## 关联论文
 
@@ -16,15 +16,11 @@
 
 ## 补充数值记录
 
-[Supplementary Data 1（2.0.0 版）](https://doi.org/10.5281/zenodo.25108709) 收录 2026 年 12 月实验的 1,350 次主实验运行、2,490 条补充记录和 127 组准确率配对比较。补充材料 S9 给出了表 S1–S21 与各数据文件的对应关系。
+**Supplementary Data 1** 已在 Zenodo 公开：[https://doi.org/10.5281/zenodo.24286272](https://doi.org/10.5281/zenodo.24286272)。
 
-Supplementary-Data-1.zip 的 SHA-256 校验值为
+此 DOI 对应补充数据记录，**不是论文 DOI，也不是本软件的 DOI**。压缩包包含补充数值记录、README 和校验信息；论文补充材料的 S9 节提供数据文件索引及其与分析内容的对应说明。
 
-    37ea4c75b9d1977641eec2f9c5474df857b24a3b618a68385760f214eac31167
-
-[2026 年 11 月的数据](https://doi.org/10.5281/zenodo.24286272)对应[当时的代码](https://github.com/shangchao0819-lgtm/LCGCN/tree/c0d52b53ed40ef60cac44049bdb0b7177eb21e75)。本轮实验使用下文列出的 12 月配置。
-
-压缩包包含数值结果、实验配置及输入校验值。运行训练需要另行取得授权的原始输入，详见[数据说明](DATA.md)。
+Zenodo 压缩包**不是完整训练数据集**，不包含原始第三方输入文件、预训练权重或完整实验运行程序。训练仍需准备 [数据说明](DATA.md) 中所述的、已有使用授权的本地输入文件。
 
 ## 1. 解压和环境
 
@@ -85,13 +81,13 @@ python main.py
 
 也可打开 main.py，点击 VS Code 右上角“运行 Python 文件”。请先选好下述 Python 环境；点击运行采用同样的默认200轮训练。
 
-默认：LCGCN、Cora-CA、split 1、初始化种子 48、真实 200 轮，使用 CUDA（可用时），否则 CPU。通常几十秒至数分钟，取决于硬件；不是完整主表。首次导入 PyTorch 也需要时间。
+默认：LCGCN、Cora-CA、split 1、初始化种子 1、真实 200 轮，使用 CUDA（可用时），否则 CPU。通常几十秒至数分钟，取决于硬件；不是完整主表。首次导入 PyTorch 也需要时间。
 
 ```powershell
 python main.py --check --device cpu
 python main.py --smoke --device cpu
-python main.py --model native-lcgcn --dataset citeseer --seed 167
-python main.py --model fast-lcgcn --dataset pubmed --seed 255 --device cuda
+python main.py --model native-lcgcn --dataset citeseer --seed 8
+python main.py --model fast-lcgcn --dataset pubmed --seed 17 --device cuda
 python main.py --all --device cuda
 ```
 
@@ -103,7 +99,7 @@ python main.py --all --device cuda
 
 运行后在终端直接查看结果，无需打开JSON：每项显示模型、数据集、划分、实际初始化种子、轮数、设备、测试准确率（百分比）、测试节点数、训练耗时、重载核验状态和保存位置。训练期间显示第1轮、每20轮及最后一轮的训练损失。
 
-全部任务结束后打印两种明确区分的汇总。第一种是逐次运行描述统计（次数、准确率均值、逐次样本标准差和累计训练时间），该标准差不是论文主表SD。第二种严格采用论文口径：每个划分先平均种子 48、167、255，再计算10个划分均值的均值和样本标准差（ddof=1）。只有同一模型、数据集和设备的完整30项200轮结果且无重复时才输出论文统计；不齐全时显示N/A，不用部分运行冒充论文主表。单次训练的逐次SD显示N/A；3轮短跑明确标记SMOKE。程序不读取历史结果，也不自动计算基线配对检验或置信区间。
+全部任务结束后打印两种明确区分的汇总。第一种是逐次运行描述统计（次数、准确率均值、逐次样本标准差和累计训练时间），该标准差不是论文主表SD。第二种严格采用论文口径：每个划分先平均种子1/8/17，再计算10个划分均值的均值和样本标准差（ddof=1）。只有同一模型、数据集和设备的完整30项200轮结果且无重复时才输出论文统计；不齐全时显示N/A，不用部分运行冒充论文主表。单次训练的逐次SD显示N/A；3轮短跑明确标记SMOKE。程序不读取历史结果，也不自动计算基线配对检验或置信区间。
 
 同样的汇总表保存为 `summary.txt`，详细逐次记录保留在 `summary.json`。`python main.py --check` 也会直接打印数据检查结果和五数据集统计表。
 
@@ -113,13 +109,13 @@ python main.py --all --device cuda
 
 ## 4. 冻结协议
 
-Adam，lr 0.01，weight decay 0.0005，dropout 0.5；Citeseer hidden 64，其他 16；200 轮 final checkpoint。初始化种子 48、167、255 对应内部重复编号 0、1、2。每个划分使用相同的三个初始化种子。图投影与评估所用的种子分别由划分编号和初始化种子推导。
+Adam，lr 0.01，weight decay 0.0005，dropout 0.5；Citeseer hidden 64，其他 16；200 轮 final checkpoint。种子 1/8/17 对应内部 repeat 9/1/23，图及评估随机流按 repeat 派生。种子来自此前测试表现的探索性选择，并非预先指定。种子 8 部分历史结果复用了早期选参记录；本包按最终冻结参数直接训练，未重复选参。
 
 第一层缓存；LCGCN 第二层使用 ReLU/dropout 后隐藏特征建图，建图分支 detach；评估关闭 dropout 并重建第二层。Native/Fast 两层复用固定图。局部总无向边权为 1，重叠边求和，I 加一次，对称归一化，logits argmax 评估。模块统一命名为 models.py、graph_builder.py、data_loader.py，类名为 LCGCN；名称和数据路径调整不改变算法、数据、划分及训练参数。
 
 根目录打开整个 LCGCN 文件夹，不要只打开 lcgcn 子目录。Pylance 使用项目中的正规包导入，无需设置 extraPaths，也没有关闭缺失导入警告。若 torch 等第三方依赖仍报错，核对 VS Code 选择的解释器与安装依赖的解释器是否一致。
 
-[复现说明](REPRODUCIBILITY.md)列出了配置核验、计算环境及复训范围。
+历史核查范围见 [复现说明](REPRODUCIBILITY.md)；未将 3 轮短跑或部分 200 轮运行宣称为 450 次全量复现。依赖安装命令已核对官方来源，本次使用已有环境，未声称在全新 Windows 上重装成功。
 
 
 ## 标准包入口与开发

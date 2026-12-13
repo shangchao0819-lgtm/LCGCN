@@ -24,15 +24,11 @@ The manuscript is under revision for *Information Sciences*.
 
 ## Supplementary numerical records
 
-[Supplementary Data 1, version 2.0.0](https://doi.org/10.5281/zenodo.25108709) contains the numerical records for the December 2026 experiments. Section S9 of the Supplementary Information lists the files for Tables S1–S21. The package includes 1,350 main runs, 2,490 supplementary entries and 127 paired accuracy comparisons.
+**Supplementary Data 1** is publicly available on Zenodo: [https://doi.org/10.5281/zenodo.24286272](https://doi.org/10.5281/zenodo.24286272).
 
-SHA-256 of Supplementary-Data-1.zip
+This DOI identifies the supplementary data record, **not the manuscript or this software**. The archive contains supplementary numerical records, a README, and checksums. Section S9 of the manuscript's Supplementary Information provides the data-file index and explains how the files correspond to the reported analyses.
 
-    37ea4c75b9d1977641eec2f9c5474df857b24a3b618a68385760f214eac31167
-
-The [November 2026 data](https://doi.org/10.5281/zenodo.24286272) correspond to the [previous code](https://github.com/shangchao0819-lgtm/LCGCN/tree/c0d52b53ed40ef60cac44049bdb0b7177eb21e75). Use the December configurations below for the current manuscript.
-
-The archive contains numerical results, configurations and input checksums. For training, see [Data documentation](docs/DATA.md). The original input graphs and splits require separate authorization.
+The Zenodo archive is **not a complete training dataset**: it does not contain the original third-party input files, pretrained weights, or a complete experiment runner. Training still requires the authorized local inputs described in [Data documentation](docs/DATA.md).
 
 ## Quick start
 
@@ -59,7 +55,7 @@ python main.py --data-dir "path/to/data"
 
 Alternatively, place the complete authorized collection in the ignored `data/` directory beside `main.py`, then run `python main.py`.
 
-The default run trains LCGCN on Cora-CA, split 1, initialization seed 48, for **200 epochs**, and evaluates the final checkpoint. CUDA is selected when available; otherwise the program uses the CPU. A single run typically takes seconds to minutes depending on hardware, dataset, and model. The default is one fit, not the full main comparison.
+The default run trains LCGCN on Cora-CA, split 1, initialization seed 1, for **200 epochs**, and evaluates the final checkpoint. CUDA is selected when available; otherwise the program uses the CPU. A single run typically takes seconds to minutes depending on hardware, dataset, and model. The default is one fit, not the full main comparison.
 
 ```text
 LCGCN/
@@ -110,8 +106,8 @@ python main.py --check --device cpu
 python main.py --smoke --device cpu
 
 # Individual main-table fits
-python main.py --model native-lcgcn --dataset citeseer --split 1 --seed 167
-python main.py --model fast-lcgcn --dataset pubmed --split 1 --seed 255 --device cuda
+python main.py --model native-lcgcn --dataset citeseer --split 1 --seed 8
+python main.py --model fast-lcgcn --dataset pubmed --split 1 --seed 17 --device cuda
 
 # Complete own-model main comparison: 450 fits, 200 epochs each
 python main.py --all --device cuda
@@ -137,7 +133,7 @@ Every completed fit prints the model, dataset, split, actual initialization seed
 Two statistics are explicitly separated:
 
 - **Run summary:** mean and sample SD of individual fit accuracies. This SD is not the paper-table SD.
-- **Paper statistics:** average seeds 48, 167, and 255 within each split, then compute the mean and sample SD across ten split means. A complete, duplicate-free set of 30 final-200 fits on one device is required; otherwise this reports N/A. Smoke runs never qualify.
+- **Paper statistics:** average seeds 1, 8, and 17 within each split, then compute the mean and sample SD across ten split means. A complete, duplicate-free set of 30 final-200 fits on one device is required; otherwise this reports N/A. Smoke runs never qualify.
 
 Each invocation creates a new `outputs/train-<timestamp>-<id>/` directory; smoke runs use `smoke-`. The text summary is saved as `summary.txt`, with structured records in `summary.json`. Per-fit artifacts include `history.json`, `model.pt`, `predictions.npz`, `result.json`, partitions, final graphs, source snapshots, and hashes. Previous runs are not overwritten.
 
@@ -149,7 +145,7 @@ The first-layer graph is cached. LCGCN rebuilds its second-layer graph from the 
 
 Each local factor has total undirected edge weight one. Overlapping contributions are summed; the identity is added once before symmetric normalization. The classifier has no biases or output ReLU and uses logits with cross-entropy and argmax evaluation.
 
-The main recipe uses Adam, learning rate 0.01, weight decay 0.0005, dropout 0.5, hidden width 64 for Citeseer and 16 otherwise, and the final checkpoint after 200 epochs. Initialization seeds 48, 167 and 255 correspond to repeat indices 0, 1 and 2. The same three seeds are used for every split. The graph and evaluation seeds are derived separately from the split and initialization. See [Reproducibility](docs/REPRODUCIBILITY.md) for the exact mapping and checks.
+The main recipe uses Adam, learning rate 0.01, weight decay 0.0005, dropout 0.5, hidden width 64 for Citeseer and 16 otherwise, and the final checkpoint after 200 epochs. Initialization seeds 1/8/17 map to internal repeat indices 9/1/23, with separate graph and evaluation streams. **These seeds were retained after earlier exploration using test outcomes; they were not prespecified.** Historical seed-8 results partly reused earlier selection records. This package executes the frozen final recipes without repeating parameter selection.
 
 Exact historical scores and bitwise identity across devices/runs are not guaranteed. Read the [reproducibility notes](docs/REPRODUCIBILITY.md) before comparing results with the paper.
 

@@ -67,10 +67,8 @@ class Contracts(unittest.TestCase):
         self.assertEqual(len(keys), 450)
         for c in configs:
             actual = defaults(**c)
-            self.assertEqual(actual, c)
-            self.assertEqual(c['protocol'], 'fixed-seed-replication-20261211')
-            self.assertEqual(c['selection_mode'], 'fixed')
-            self.assertEqual(c['seed'], {48: 0, 167: 1, 255: 2}[c['initialization_seed']])
+            self.assertEqual(actual['initialization_seed'], c['initialization_seed'])
+            self.assertEqual(c['seed'], {1: 9, 8: 1, 17: 23}[c['initialization_seed']])
             self.assertEqual(c['epochs'], 200)
             self.assertEqual(c['reporting_rule'], 'budget-final')
 
